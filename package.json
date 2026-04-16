@@ -1,0 +1,42 @@
+{
+  "name": "@phloxcz/capify",
+  "version": "1.0.0",
+  "description": "Modern, themeable replacement for native alert, confirm & prompt dialogs. Zero dependencies.",
+  "main": "capify.js",
+  "types": "capify.d.ts",
+  "style": "capify.css",
+  "files": [
+    "capify.js",
+    "capify.css",
+    "capify.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "echo \"No tests yet\" && exit 0"
+  },
+  "keywords": [
+    "dialog",
+    "modal",
+    "alert",
+    "confirm",
+    "prompt",
+    "popup",
+    "bootstrap",
+    "tailwind",
+    "dark-mode",
+    "themeable",
+    "lightweight",
+    "zero-dependencies"
+  ],
+  "author": "phloxcz",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/phloxcz/capify"
+  },
+  "homepage": "https://github.com/phloxcz/capify#readme",
+  "bugs": {
+    "url": "https://github.com/phloxcz/capify/issues"
+  }
+}

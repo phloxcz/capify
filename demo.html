@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capify – Demo</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="capify.css" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    margin: 0; padding: 48px 24px;
+    background: #f5f6f8; color: #1a1a1a;
+  }
+  .container { max-width: 760px; margin: 0 auto; }
+
+  h1 { font-size: 32px; font-weight: 700; margin: 0 0 4px; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .4px;
+    background: #e0e7ff; color: #4338ca; padding: 3px 8px; border-radius: 6px; margin-left: 8px; vertical-align: middle; }
+  .sub { color: #666; margin: 0 0 32px; font-size: 14px; line-height: 1.5; }
+
+  .controls {
+    display: flex; gap: 16px; flex-wrap: wrap; align-items: center;
+    padding: 16px 20px; border-radius: 10px;
+    background: #fff; border: 1px solid #e2e2e2;
+    margin-bottom: 24px;
+  }
+  .controls label { font-size: 13px; font-weight: 500; color: #444; display: flex; align-items: center; gap: 6px; }
+  .controls select { font-size: 13px; padding: 4px 8px; border-radius: 6px; border: 1px solid #ccc; background: #fafafa; }
+  .controls input[type=checkbox] { accent-color: #4338ca; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .card {
+    padding: 20px; border-radius: 10px;
+    border: 1px solid #e2e2e2; background: #fff;
+  }
+  .card h2 { font-size: 14px; font-weight: 600; margin: 0 0 4px; color: #111; text-transform: uppercase; letter-spacing: .3px; }
+  .card p { font-size: 13px; color: #888; margin: 0 0 14px; }
+  button.demo {
+    padding: 7px 16px; border-radius: 7px; border: 1px solid #d0d0d0;
+    background: #f0f0f0; color: #333; cursor: pointer; font-size: 13px; font-weight: 500;
+    transition: background .15s;
+  }
+  button.demo:hover { background: #e4e4e4; }
+
+  #log {
+    margin-top: 28px; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px;
+    white-space: pre-wrap; color: #777;
+    max-height: 180px; overflow: auto;
+    padding: 14px 16px; border-radius: 8px; background: #fff; border: 1px solid #e2e2e2;
+    min-height: 44px;
+  }
+  #log:empty::before { content: 'Results will appear here…'; color: #bbb; }
+
+  .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: #999; margin: 0 0 10px; }
+
+  .popover-demo-row {
+    display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+    padding: 20px; border-radius: 10px;
+    background: #fff; border: 1px solid #e2e2e2;
+    margin-bottom: 14px;
+  }
+  .popover-demo-row .label { font-size: 13px; color: #666; min-width: 100px; }
+
+  .code-hint {
+    margin-top: 32px; padding: 16px 20px; border-radius: 10px;
+    background: #fff; border: 1px solid #e2e2e2;
+  }
+  .code-hint h3 { font-size: 14px; font-weight: 600; margin: 0 0 10px; }
+  .code-hint pre {
+    background: #f8f8f8; border-radius: 8px; padding: 14px 16px;
+    font-size: 12px; line-height: 1.6; overflow-x: auto; margin: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Capify <span class="badge">v1.0</span></h1>
+  <p class="sub">
+    <code>phloxcz/capify</code> — drop-in replacement for native <code>alert</code>, <code>confirm</code> &amp; <code>prompt</code>.<br>
+    Zero dependencies &middot; Themeable &middot; Dark/Light mode &middot; Modal &amp; non-modal &middot; Popover variant.
+  </p>
+
+  <div class="controls">
+    <label>Theme
+      <select id="theme">
+        <option value="default">Default</option>
+        <option value="bootstrap">Bootstrap 5</option>
+        <option value="tailwind">Tailwind</option>
+      </select>
+    </label>
+    <label>Color mode
+      <select id="darkMode">
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+        <option value="auto">Auto</option>
+      </select>
+    </label>
+    <label>
+      <input type="checkbox" id="modal" checked>
+      Modal (blur)
+    </label>
+  </div>
+
+  <div class="controls">
+    <label>Blur (px)
+      <input type="range" id="blurAmount" min="0" max="20" value="6" style="width:100px">
+      <span id="blurVal" style="font-variant-numeric:tabular-nums;min-width:28px">6</span>
+    </label>
+    <label>Overlay
+      <select id="overlayPreset">
+        <option value="default">Default (dark)</option>
+        <option value="dark">Very dark</option>
+        <option value="light">Light frost</option>
+        <option value="tint">Blue tint</option>
+        <option value="none">No background</option>
+      </select>
+    </label>
+  </div>
+
+  <p class="section-label">Standard dialogs</p>
+  <div class="grid">
+    <div class="card">
+      <h2>Alert</h2>
+      <p>Simple notification, one button</p>
+      <button class="demo" onclick="runAlert()">Open Alert</button>
+    </div>
+    <div class="card">
+      <h2>Confirm</h2>
+      <p>Returns <code>true</code> / <code>false</code></p>
+      <button class="demo" onclick="runConfirm()">Open Confirm</button>
+    </div>
+    <div class="card">
+      <h2>Prompt</h2>
+      <p>Returns string or <code>null</code></p>
+      <button class="demo" onclick="runPrompt()">Open Prompt</button>
+    </div>
+  </div>
+
+  <p class="section-label">Popover variant</p>
+  <div class="popover-demo-row">
+    <span class="label">Prompt:</span>
+    <button class="demo" id="pop-bl" onclick="runPopover(this, 'bottom-left')">bottom-left</button>
+    <button class="demo" id="pop-br" onclick="runPopover(this, 'bottom-right')">bottom-right</button>
+    <button class="demo" id="pop-tl" onclick="runPopover(this, 'top-left')">top-left</button>
+    <button class="demo" id="pop-tr" onclick="runPopover(this, 'top-right')">top-right</button>
+  </div>
+  <div class="popover-demo-row">
+    <span class="label">Confirm:</span>
+    <button class="demo" id="pop-confirm" onclick="runPopoverConfirm(this)">Delete item</button>
+    <span class="label">Alert:</span>
+    <button class="demo" id="pop-alert" onclick="runPopoverAlert(this)">Show notice</button>
+    <label style="font-size:13px; margin-left:auto">
+      <input type="checkbox" id="popModal" checked> Modal overlay
+    </label>
+  </div>
+
+  <p class="section-label">Notifications</p>
+  <div class="popover-demo-row">
+    <span class="label">Type:</span>
+    <button class="demo" onclick="runNotify('info')">Info</button>
+    <button class="demo" onclick="runNotify('success')">Success</button>
+    <button class="demo" onclick="runNotify('warning')">Warning</button>
+    <button class="demo" onclick="runNotify('error')">Error</button>
+  </div>
+  <div class="popover-demo-row">
+    <span class="label">Position:</span>
+    <button class="demo" onclick="runNotifyPos('top-left')">TL</button>
+    <button class="demo" onclick="runNotifyPos('top-center')">TC</button>
+    <button class="demo" onclick="runNotifyPos('top-right')">TR</button>
+    <button class="demo" onclick="runNotifyPos('bottom-left')">BL</button>
+    <button class="demo" onclick="runNotifyPos('bottom-center')">BC</button>
+    <button class="demo" onclick="runNotifyPos('bottom-right')">BR</button>
+  </div>
+  <div class="popover-demo-row">
+    <span class="label">Stack test:</span>
+    <button class="demo" onclick="runNotifyBurst()">Fire 5 notifications</button>
+    <button class="demo" onclick="runNotifyPersist()">Persistent (no auto-close)</button>
+  </div>
+
+  <p class="section-label">Advanced</p>
+  <div class="grid">
+    <div class="card">
+      <h2>Custom labels</h2>
+      <p>Per-call button text override</p>
+      <button class="demo" onclick="runCustom()">Open Custom</button>
+    </div>
+    <div class="card">
+      <h2>Per-call classes</h2>
+      <p>Override classes for one call only</p>
+      <button class="demo" onclick="runPerCall()">Open Override</button>
+    </div>
+  </div>
+
+  <div id="log"></div>
+
+  <div class="code-hint">
+    <h3>Popover, overlay &amp; notify</h3>
+    <pre><code>// Prompt popover anchored to a button
+const name = await Capify.prompt('Item name:', {
+  variant: 'popover',
+  anchor: document.getElementById('myBtn'),
+  placement: 'bottom-left',
+  modal: true,
+});
+
+// Overlay customization
+Capify.config({
+  overlayBlur: 10,
+  overlayBg: 'rgba(0, 0, 0, .7)',
+});
+
+// Notifications
+Capify.notify('File saved.', {
+  type: 'success',           // 'info' | 'success' | 'warning' | 'error'
+  title: 'Done',             // optional bold title
+  position: 'top-right',     // 6 positions available
+  duration: 4000,            // ms, 0 = no auto-dismiss
+  closable: true,            // show × button
+  maxWidth: 380,             // px
+  showProgress: true,        // countdown bar
+});
+
+// Programmatic close
+const n = Capify.notify('Processing...', { duration: 0 });
+// ... later:
+n.close();</code></pre>
+  </div>
+</div>
+
+<script src="capify.js"></script>
+<script>
+  const logEl = document.getElementById('log');
+  const log = (s) => { logEl.textContent += s + '\n'; logEl.scrollTop = logEl.scrollHeight; };
+
+  // Blur slider label
+  document.getElementById('blurAmount').addEventListener('input', (e) => {
+    document.getElementById('blurVal').textContent = e.target.value;
+  });
+
+  const overlayPresets = {
+    default: null,
+    dark:    'rgba(0, 0, 0, .7)',
+    light:   'rgba(255, 255, 255, .3)',
+    tint:    'rgba(59, 130, 246, .15)',
+    none:    'transparent',
+  };
+
+  function applyCfg() {
+    const preset = document.getElementById('overlayPreset').value;
+    const blur = parseInt(document.getElementById('blurAmount').value);
+
+    Capify.config({
+      theme: document.getElementById('theme').value,
+      darkMode: document.getElementById('darkMode').value,
+      modal: document.getElementById('modal').checked,
+      overlayBlur: blur,
+      overlayBg: overlayPresets[preset] || null,
+    });
+  }
+
+  async function runAlert() {
+    applyCfg();
+    await Capify.alert('Operation completed successfully.', { title: 'Done' });
+    log('alert → closed');
+  }
+
+  async function runConfirm() {
+    applyCfg();
+    const ok = await Capify.confirm('Do you want to delete this item? This action cannot be undone.', { title: 'Confirm Delete' });
+    log('confirm → ' + ok);
+  }
+
+  async function runPrompt() {
+    applyCfg();
+    const val = await Capify.prompt('What is your name?', { title: 'Hello' });
+    log('prompt → ' + JSON.stringify(val));
+  }
+
+  async function runCustom() {
+    applyCfg();
+    const ok = await Capify.confirm('Save changes before leaving?', {
+      title: 'Unsaved Changes',
+      okText: 'Save',
+      cancelText: 'Discard',
+    });
+    log('custom → ' + ok);
+  }
+
+  async function runPerCall() {
+    applyCfg();
+    const ok = await Capify.confirm('This will permanently delete all data. Are you sure?', {
+      title: 'Danger Zone',
+      theme: 'bootstrap',
+      okText: 'Delete All',
+      cancelText: 'Keep',
+      classes: {
+        btnOk: 'btn btn-danger',
+        header: 'modal-header border-0 bg-danger bg-opacity-10',
+        footer: 'modal-footer border-0',
+      }
+    });
+    log('per-call override → ' + ok);
+  }
+
+  async function runPopover(btn, placement) {
+    applyCfg();
+    const val = await Capify.prompt('Item name:', {
+      variant: 'popover',
+      anchor: btn,
+      placement: placement,
+      modal: document.getElementById('popModal').checked,
+      okText: 'Save',
+      cancelText: 'Cancel',
+    });
+    log('popover prompt (' + placement + ') → ' + JSON.stringify(val));
+  }
+
+  async function runPopoverConfirm(btn) {
+    applyCfg();
+    const ok = await Capify.confirm('Really delete this item?', {
+      variant: 'popover',
+      anchor: btn,
+      placement: 'bottom-left',
+      modal: document.getElementById('popModal').checked,
+    });
+    log('popover confirm → ' + ok);
+  }
+
+  async function runPopoverAlert(btn) {
+    applyCfg();
+    await Capify.alert('Item has been saved.', {
+      variant: 'popover',
+      anchor: btn,
+      placement: 'bottom-right',
+      modal: document.getElementById('popModal').checked,
+    });
+    log('popover alert → closed');
+  }
+
+  // ── Notifications ──
+  const notifyMessages = {
+    info:    { title: 'Info', msg: 'New version available.' },
+    success: { title: 'Success', msg: 'Item has been saved successfully.' },
+    warning: { title: 'Warning', msg: 'Your session will expire in 5 minutes.' },
+    error:   { title: 'Error', msg: 'Failed to connect to server.' },
+  };
+
+  function runNotify(type) {
+    applyCfg();
+    const { title, msg } = notifyMessages[type];
+    Capify.notify(msg, { type, title });
+    log('notify → ' + type);
+  }
+
+  function runNotifyPos(pos) {
+    applyCfg();
+    Capify.notify('Notification at ' + pos, {
+      position: pos,
+      title: pos,
+      type: 'info',
+    });
+    log('notify → ' + pos);
+  }
+
+  function runNotifyBurst() {
+    applyCfg();
+    const types = ['info', 'success', 'warning', 'error', 'info'];
+    types.forEach((type, i) => {
+      setTimeout(() => {
+        const { title, msg } = notifyMessages[type] || notifyMessages.info;
+        Capify.notify(msg + ' (#' + (i + 1) + ')', { type, title, duration: 5000 });
+      }, i * 300);
+    });
+    log('notify → burst x5');
+  }
+
+  function runNotifyPersist() {
+    applyCfg();
+    const handle = Capify.notify('This notification will stay until you close it manually.', {
+      title: 'Persistent',
+      type: 'warning',
+      duration: 0,
+    });
+    log('notify → persistent (handle.close() to dismiss)');
+  }
+</script>
+</body>
+</html>

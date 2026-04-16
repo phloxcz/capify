@@ -1,0 +1,28 @@
+{
+  "name": "phloxcz/capify",
+  "description": "Modern, themeable replacement for native alert, confirm & prompt dialogs. Zero dependencies.",
+  "type": "library",
+  "license": "MIT",
+  "keywords": [
+    "dialog",
+    "modal",
+    "alert",
+    "confirm",
+    "prompt",
+    "javascript",
+    "bootstrap",
+    "tailwind"
+  ],
+  "authors": [
+    {
+      "name": "phloxcz"
+    }
+  ],
+  "extra": {
+    "assets": [
+      "capify.js",
+      "capify.css",
+      "capify.d.ts"
+    ]
+  }
+}

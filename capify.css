@@ -1,0 +1,454 @@
+/* ═══════════════════════════════════════════════
+   Capify.css — styles for Capify.js
+   phloxcz/capify
+   ═══════════════════════════════════════════════ */
+
+/* ── Overlay ── */
+.cap-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--cap-z, 10000);
+  opacity: 0;
+  transition: opacity var(--cap-dur, 200ms) ease;
+}
+
+.cap-overlay.cap-modal {
+  background: var(--cap-overlay-bg, rgba(0, 0, 0, .45));
+  backdrop-filter: var(--cap-overlay-filter, blur(6px));
+  -webkit-backdrop-filter: var(--cap-overlay-filter, blur(6px));
+}
+
+.cap-overlay.cap-visible {
+  opacity: 1;
+}
+
+/* ── Non-modal (top-center, no backdrop) ── */
+.cap-overlay.cap-nonmodal {
+  pointer-events: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 32px;
+}
+.cap-overlay.cap-nonmodal .cap-dialog {
+  pointer-events: auto;
+}
+
+/* ── Shared dialog animation ── */
+.cap-dialog {
+  transform: translateY(16px) scale(.97);
+  transition: transform var(--cap-dur, 200ms) ease;
+}
+.cap-overlay.cap-visible .cap-dialog {
+  transform: translateY(0) scale(1);
+}
+
+/* ════════════════════════════════════════════════
+   THEME: Default
+   ════════════════════════════════════════════════ */
+.cap-theme-default .cap-dialog {
+  font-family: system-ui, -apple-system, sans-serif;
+  min-width: 320px;
+  max-width: 460px;
+  width: 90vw;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
+  background: var(--cap-bg);
+  color: var(--cap-fg);
+  border: 1px solid var(--cap-border);
+}
+
+.cap-theme-default .cap-title {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.cap-theme-default .cap-body {
+  margin: 0 0 20px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.cap-theme-default .cap-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  margin: 4px 0 16px;
+  border-radius: 8px;
+  border: 1px solid var(--cap-border);
+  background: var(--cap-input-bg);
+  color: var(--cap-fg);
+  font-size: 15px;
+  outline: none;
+  transition: border-color .15s;
+}
+.cap-theme-default .cap-input:focus {
+  border-color: var(--cap-accent);
+}
+
+.cap-theme-default .cap-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.cap-theme-default .cap-btn {
+  padding: 9px 20px;
+  border-radius: 8px;
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .15s, transform .1s;
+}
+.cap-theme-default .cap-btn:active {
+  transform: scale(.97);
+}
+
+.cap-theme-default .cap-btn-ok {
+  background: var(--cap-accent);
+  color: #fff;
+}
+.cap-theme-default .cap-btn-ok:hover {
+  filter: brightness(1.1);
+}
+
+.cap-theme-default .cap-btn-cancel {
+  background: var(--cap-btn-cancel-bg);
+  color: var(--cap-fg);
+}
+.cap-theme-default .cap-btn-cancel:hover {
+  filter: brightness(1.1);
+}
+
+/* ════════════════════════════════════════════════
+   THEME: Bootstrap — helper overrides
+   (main styling comes from Bootstrap's own CSS)
+   ════════════════════════════════════════════════ */
+.cap-overlay .modal-dialog {
+  min-width: 320px;
+  max-width: 460px;
+  width: 90vw;
+  margin: 0;
+}
+.cap-overlay .modal-content {
+  border-radius: .75rem;
+  overflow: hidden;
+}
+
+/* ════════════════════════════════════════════════
+   POPOVER variant
+   ════════════════════════════════════════════════ */
+.cap-popover-wrap {
+  position: fixed;
+  z-index: var(--cap-z, 10000);
+  opacity: 0;
+  transition: opacity var(--cap-dur, 200ms) ease;
+}
+.cap-popover-wrap.cap-visible {
+  opacity: 1;
+}
+
+/* ── Popover dialog (all themes) ── */
+.cap-popover-wrap .cap-popover {
+  position: relative;
+  font-family: system-ui, -apple-system, sans-serif;
+  min-width: 220px;
+  max-width: 320px;
+  border-radius: 10px;
+  padding: 14px 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, .2);
+  background: var(--cap-bg);
+  color: var(--cap-fg);
+  border: 1px solid var(--cap-border);
+  transform: scale(.95);
+  transition: transform var(--cap-dur, 200ms) ease;
+}
+.cap-popover-wrap.cap-visible .cap-popover {
+  transform: scale(1);
+}
+
+.cap-popover .cap-pop-label {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.cap-popover .cap-pop-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  margin: 0 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--cap-border);
+  background: var(--cap-input-bg);
+  color: var(--cap-fg);
+  font-size: 13px;
+  outline: none;
+  transition: border-color .15s;
+}
+.cap-popover .cap-pop-input:focus {
+  border-color: var(--cap-accent);
+}
+
+.cap-popover .cap-pop-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.cap-popover .cap-pop-btn {
+  padding: 5px 14px;
+  border-radius: 6px;
+  border: none;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .15s;
+}
+.cap-popover .cap-pop-btn-ok {
+  background: var(--cap-accent);
+  color: #fff;
+}
+.cap-popover .cap-pop-btn-ok:hover {
+  filter: brightness(1.1);
+}
+.cap-popover .cap-pop-btn-cancel {
+  background: var(--cap-btn-cancel-bg);
+  color: var(--cap-fg);
+}
+.cap-popover .cap-pop-btn-cancel:hover {
+  filter: brightness(1.1);
+}
+
+/* ── Arrow ── */
+.cap-popover::before {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--cap-bg);
+  border: 1px solid var(--cap-border);
+  transform: rotate(45deg);
+}
+
+/* Arrow positions */
+.cap-popover[data-arrow="top"]::before {
+  top: -6px;
+  border-right: none;
+  border-bottom: none;
+}
+.cap-popover[data-arrow="bottom"]::before {
+  bottom: -6px;
+  border-left: none;
+  border-top: none;
+}
+.cap-popover[data-arrow="left"]::before {
+  left: 16px;
+}
+.cap-popover[data-arrow="right"]::before {
+  right: 16px;
+}
+
+/* ════════════════════════════════════════════════
+   Popover mobile fallback — center on small screens
+   ════════════════════════════════════════════════ */
+@media (max-width: 480px) {
+  .cap-popover-wrap {
+    inset: 0 !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+  .cap-popover-wrap .cap-popover {
+    max-width: 90vw;
+  }
+  .cap-popover-wrap .cap-popover::before {
+    display: none;
+  }
+}
+
+/* ════════════════════════════════════════════════
+   Color variables — light / dark
+   ════════════════════════════════════════════════ */
+.cap-light {
+  --cap-bg: #fff;
+  --cap-fg: #1a1a1a;
+  --cap-border: #e0e0e0;
+  --cap-input-bg: #f5f5f5;
+  --cap-accent: #3b82f6;
+  --cap-btn-cancel-bg: #e5e7eb;
+}
+
+.cap-dark {
+  --cap-bg: #1e1e1e;
+  --cap-fg: #e5e5e5;
+  --cap-border: #333;
+  --cap-input-bg: #2a2a2a;
+  --cap-accent: #60a5fa;
+  --cap-btn-cancel-bg: #374151;
+}
+
+/* ════════════════════════════════════════════════
+   NOTIFICATIONS
+   ════════════════════════════════════════════════ */
+
+/* ── Container (one per position) ── */
+.cap-notify-container {
+  position: fixed;
+  z-index: var(--cap-z, 10000);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  max-height: calc(100vh - 32px);
+  padding: 4px;
+  background: none;
+}
+
+/* Positions */
+.cap-notify-container[data-pos="top-left"]      { top: 16px; left: 16px; align-items: flex-start; }
+.cap-notify-container[data-pos="top-center"]    { top: 16px; left: 50%; transform: translateX(-50%); align-items: center; }
+.cap-notify-container[data-pos="top-right"]     { top: 16px; right: 16px; align-items: flex-end; }
+.cap-notify-container[data-pos="bottom-left"]   { bottom: 16px; left: 16px; align-items: flex-start; flex-direction: column-reverse; }
+.cap-notify-container[data-pos="bottom-center"] { bottom: 16px; left: 50%; transform: translateX(-50%); align-items: center; flex-direction: column-reverse; }
+.cap-notify-container[data-pos="bottom-right"]  { bottom: 16px; right: 16px; align-items: flex-end; flex-direction: column-reverse; }
+
+/* ── Notification card ── */
+.cap-notify {
+  pointer-events: auto;
+  position: relative;
+  font-family: system-ui, -apple-system, sans-serif;
+  max-width: var(--cap-notify-max-w, 380px);
+  min-width: 260px;
+  padding: 12px 36px 12px 14px;
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .15);
+  background: var(--cap-bg);
+  color: var(--cap-fg);
+  border: 1px solid var(--cap-border);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow: hidden;
+
+  /* enter animation */
+  opacity: 0;
+  transform: translateY(8px) scale(.97);
+  transition: opacity var(--cap-dur, 200ms) ease,
+              transform var(--cap-dur, 200ms) ease;
+}
+.cap-notify.cap-notify-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.cap-notify.cap-notify-exit {
+  opacity: 0;
+  transform: translateX(30px) scale(.95);
+}
+
+/* ── Notification title ── */
+.cap-notify .cap-notify-title {
+  font-weight: 600;
+  margin: 0 0 2px;
+  font-size: 14px;
+}
+
+/* ── Notification message ── */
+.cap-notify .cap-notify-msg {
+  margin: 0;
+  font-size: 13px;
+  opacity: .85;
+}
+
+/* ── Close button ── */
+.cap-notify .cap-notify-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: transparent;
+  color: var(--cap-fg);
+  opacity: .4;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity .15s, background .15s;
+  padding: 0;
+}
+.cap-notify .cap-notify-close:hover {
+  opacity: .8;
+  background: var(--cap-border);
+}
+
+/* ── Progress bar (auto-dismiss timer) ── */
+.cap-notify .cap-notify-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--cap-notify-color, var(--cap-accent));
+  border-radius: 0 0 0 10px;
+  transition: width linear;
+  opacity: .6;
+}
+
+/* ── Type accent colors (default theme) ── */
+.cap-notify[data-type="success"] { --cap-notify-color: #22c55e; border-left: 3px solid #22c55e; }
+.cap-notify[data-type="error"]   { --cap-notify-color: #ef4444; border-left: 3px solid #ef4444; }
+.cap-notify[data-type="warning"] { --cap-notify-color: #f59e0b; border-left: 3px solid #f59e0b; }
+.cap-notify[data-type="info"]    { --cap-notify-color: #3b82f6; border-left: 3px solid #3b82f6; }
+
+/* ── Bootstrap / Tailwind themed notifications ── */
+/* When a theme renders its own card inside, strip default card styling from wrapper */
+.cap-notify[data-theme="bootstrap"],
+.cap-notify[data-theme="tailwind"] {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  border-radius: 0;
+}
+.cap-notify .alert {
+  margin: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Progress bar inside themed notifications */
+.cap-notify[data-theme="bootstrap"] .cap-notify-progress,
+.cap-notify[data-theme="tailwind"] .cap-notify-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  border-radius: 0;
+}
+
+/* ── Mobile responsive ── */
+@media (max-width: 480px) {
+  .cap-notify-container {
+    left: 8px !important;
+    right: 8px !important;
+    transform: none !important;
+  }
+  .cap-notify-container[data-pos="top-center"],
+  .cap-notify-container[data-pos="bottom-center"] {
+    left: 8px !important;
+  }
+  .cap-notify {
+    max-width: 100% !important;
+    min-width: 0;
+  }
+}
