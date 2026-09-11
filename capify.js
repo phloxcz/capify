@@ -1,5 +1,5 @@
 /**
- * Capify.js v1.0 — Modern replacement for alert, confirm & prompt
+ * Capify.js v1.1.0 — Modern replacement for alert, confirm & prompt
  * phloxcz/capify
  * Zero dependencies · Themeable · Dark/light · Modal/non-modal · Popover
  *
@@ -30,6 +30,7 @@
     darkMode: 'auto',
     okText: 'OK',
     cancelText: 'Cancel',
+    html: false,                  // when true, title/message are inserted as raw HTML instead of escaped
     animationDuration: 200,
     zIndex: 10000,
     closeOnOverlay: true,
@@ -61,6 +62,11 @@
     const d = document.createElement('div');
     d.textContent = s;
     return d.innerHTML;
+  }
+
+  // When opts.html is true, content is inserted as-is (caller is responsible for sanitizing it)
+  function escIf(s, html) {
+    return html ? (s ?? '') : esc(s);
   }
 
   function cls(slot, themeClasses, optsClasses) {
@@ -109,20 +115,20 @@
       },
       wrap(el) { el.classList.add('cap-theme-default'); },
       dialogClass: '',
-      dialog(title, msg, type, c) {
+      dialog(title, msg, type, c, html) {
         let h = '';
-        if (title) h += `<div class="${c('title')}">${esc(title)}</div>`;
-        h += `<div class="${c('body')}">${esc(msg)}</div>`;
+        if (title) h += `<div class="${c('title')}">${escIf(title, html)}</div>`;
+        h += `<div class="${c('body')}">${escIf(msg, html)}</div>`;
         if (type === 'prompt') h += `<input class="${c('input')}" type="text" />`;
         h += `<div class="${c('actions')}">`;
         if (type !== 'alert') h += `<button class="${c('btnCancel')} cap-btn-cancel">${esc(cfg.cancelText)}</button>`;
         h += `<button class="${c('btnOk')} cap-btn-ok">${esc(cfg.okText)}</button></div>`;
         return h;
       },
-      notify(title, msg, type, closable, showProgress, duration, c) {
+      notify(title, msg, type, closable, showProgress, duration, c, html) {
         let h = '';
-        if (title) h += `<div class="${c('notifyTitle')}">${esc(title)}</div>`;
-        h += `<div class="${c('notifyMsg')}">${esc(msg)}</div>`;
+        if (title) h += `<div class="${c('notifyTitle')}">${escIf(title, html)}</div>`;
+        h += `<div class="${c('notifyMsg')}">${escIf(msg, html)}</div>`;
         if (closable) h += `<button class="${c('notifyClose')} cap-notify-close" aria-label="Close">&times;</button>`;
         if (duration > 0 && showProgress) h += `<div class="${c('notifyProgress')} cap-notify-progress"></div>`;
         return h;
@@ -159,12 +165,12 @@
         el.setAttribute('data-bs-theme', isDark() ? 'dark' : 'light');
       },
       get dialogClass() { return this.classes.dialog; },
-      dialog(title, msg, type, c) {
+      dialog(title, msg, type, c, html) {
         let h = `<div class="${c('content')}">`;
         if (title) {
-          h += `<div class="${c('header')}"><h5 class="${c('title')}">${esc(title)}</h5></div>`;
+          h += `<div class="${c('header')}"><h5 class="${c('title')}">${escIf(title, html)}</h5></div>`;
         }
-        h += `<div class="${c('body')}${title ? '' : ' pt-4'}"><p class="${c('bodyText')}">${esc(msg)}</p>`;
+        h += `<div class="${c('body')}${title ? '' : ' pt-4'}"><p class="${c('bodyText')}">${escIf(msg, html)}</p>`;
         if (type === 'prompt') h += `<input class="${c('input')}" type="text" />`;
         h += `</div><div class="${c('footer')}">`;
         if (type !== 'alert') h += `<button class="${c('btnCancel')} cap-btn-cancel">${esc(cfg.cancelText)}</button>`;
@@ -172,12 +178,12 @@
         h += `</div></div>`;
         return h;
       },
-      notify(title, msg, type, closable, showProgress, duration, c) {
+      notify(title, msg, type, closable, showProgress, duration, c, html) {
         const typeMap = { info: 'notifyCardInfo', success: 'notifyCardSuccess', warning: 'notifyCardWarning', error: 'notifyCardError' };
         const typeClass = c(typeMap[type] || typeMap.info);
         let h = `<div class="${c('notifyCard')} ${typeClass}${closable ? ' alert-dismissible' : ''}">`;
-        if (title) h += `<div class="${c('notifyTitle')}">${esc(title)}</div>`;
-        h += `<div class="${c('notifyMsg')}">${esc(msg)}</div>`;
+        if (title) h += `<div class="${c('notifyTitle')}">${escIf(title, html)}</div>`;
+        h += `<div class="${c('notifyMsg')}">${escIf(msg, html)}</div>`;
         if (closable) h += `<button class="${c('notifyClose')} cap-notify-close" aria-label="Close"></button>`;
         if (duration > 0 && showProgress) h += `<div class="${c('notifyProgress')} cap-notify-progress"></div>`;
         h += `</div>`;
@@ -220,15 +226,15 @@
       },
       wrap(el) { /* nothing extra */ },
       dialogClass: '',
-      dialog(title, msg, type, c) {
+      dialog(title, msg, type, c, html) {
         const dark = isDark();
         const cardColors = dark ? c('cardDark') : c('cardLight');
         const inputColors = dark ? c('inputDark') : c('inputLight');
         const cancelColors = dark ? c('btnCancelDark') : c('btnCancelLight');
 
         let h = `<div class="${c('card')} ${cardColors}">`;
-        if (title) h += `<h3 class="${c('title')}">${esc(title)}</h3>`;
-        h += `<p class="${c('body')}">${esc(msg)}</p>`;
+        if (title) h += `<h3 class="${c('title')}">${escIf(title, html)}</h3>`;
+        h += `<p class="${c('body')}">${escIf(msg, html)}</p>`;
         if (type === 'prompt') h += `<input class="${c('input')} ${inputColors}" type="text" />`;
         h += `<div class="${c('actions')}">`;
         if (type !== 'alert') h += `<button class="${c('btnCancel')} ${cancelColors} cap-btn-cancel">${esc(cfg.cancelText)}</button>`;
@@ -236,15 +242,15 @@
         h += `</div></div>`;
         return h;
       },
-      notify(title, msg, type, closable, showProgress, duration, c) {
+      notify(title, msg, type, closable, showProgress, duration, c, html) {
         const dark = isDark();
         const prefix = dark ? 'notifyCardDark' : 'notifyCardLight';
         const typeMap = { info: 'Info', success: 'Success', warning: 'Warning', error: 'Error' };
         const typeClass = c(prefix + (typeMap[type] || 'Info'));
 
         let h = `<div class="${c('notifyCard')} ${typeClass} p-3 pr-8">`;
-        if (title) h += `<div class="${c('notifyTitle')}">${esc(title)}</div>`;
-        h += `<div class="${c('notifyMsg')}">${esc(msg)}</div>`;
+        if (title) h += `<div class="${c('notifyTitle')}">${escIf(title, html)}</div>`;
+        h += `<div class="${c('notifyMsg')}">${escIf(msg, html)}</div>`;
         if (closable) h += `<button class="${c('notifyClose')} cap-notify-close" aria-label="Close">&times;</button>`;
         if (duration > 0 && showProgress) h += `<div class="${c('notifyProgress')} cap-notify-progress"></div>`;
         h += `</div>`;
@@ -339,7 +345,7 @@
       pop.className = 'cap-popover';
 
       let h = '';
-      h += `<div class="cap-pop-label">${esc(message)}</div>`;
+      h += `<div class="cap-pop-label">${escIf(message, opts.html)}</div>`;
       if (type === 'prompt') h += `<input class="cap-pop-input cap-input" type="text" />`;
       h += `<div class="cap-pop-actions">`;
       if (type !== 'alert') h += `<button class="cap-pop-btn cap-pop-btn-cancel cap-btn-cancel">${esc(opts.cancelText)}</button>`;
@@ -481,7 +487,7 @@
       dialog.className = ('cap-dialog ' + dClass).trim();
       dialog.setAttribute('role', 'dialog');
       dialog.setAttribute('aria-modal', opts.modal);
-      dialog.innerHTML = theme.dialog(opts.title || '', message, type, c);
+      dialog.innerHTML = theme.dialog(opts.title || '', message, type, c, opts.html);
 
       theme.wrap(overlay);
       _darkModeOverride = null;
@@ -552,6 +558,7 @@
     maxWidth: 380,
     showProgress: true,
     theme: null,              // null = use global cfg.theme
+    html: false,              // when true, title/message are inserted as raw HTML instead of escaped
   };
 
   // One container per position, created on demand
@@ -608,7 +615,7 @@
     card.style.setProperty('--cap-notify-color', typeColors[opts.type] || typeColors.info);
 
     if (theme.notify) {
-      card.innerHTML = theme.notify(opts.title, message, opts.type, opts.closable, opts.showProgress, opts.duration, c);
+      card.innerHTML = theme.notify(opts.title, message, opts.type, opts.closable, opts.showProgress, opts.duration, c, opts.html);
       // Default theme uses data-type for CSS accent colors
       if (themeName === 'default') {
         card.setAttribute('data-type', opts.type);
@@ -617,8 +624,8 @@
       // Fallback — raw default
       card.setAttribute('data-type', opts.type);
       let h = '';
-      if (opts.title) h += `<div class="cap-notify-title">${esc(opts.title)}</div>`;
-      h += `<div class="cap-notify-msg">${esc(message)}</div>`;
+      if (opts.title) h += `<div class="cap-notify-title">${escIf(opts.title, opts.html)}</div>`;
+      h += `<div class="cap-notify-msg">${escIf(message, opts.html)}</div>`;
       if (opts.closable) h += `<button class="cap-notify-close" aria-label="Close">&times;</button>`;
       if (opts.duration > 0 && opts.showProgress) h += `<div class="cap-notify-progress"></div>`;
       card.innerHTML = h;

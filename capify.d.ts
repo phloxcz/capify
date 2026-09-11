@@ -64,6 +64,12 @@ export interface CapifyConfig {
   anchor?: HTMLElement | null;
   /** Popover placement relative to anchor. @default 'bottom-left' */
   placement?: Placement;
+  /**
+   * When true, title/message are inserted as raw HTML instead of being escaped.
+   * Only enable for trusted content — this is an XSS risk with untrusted input.
+   * @default false
+   */
+  html?: boolean;
 }
 
 /** Per-call options — extends global config with a dialog title. */
@@ -85,16 +91,18 @@ export interface ThemeRenderer {
   wrap(overlayEl: HTMLElement): void;
   /**
    * Return the inner HTML of the dialog.
-   * @param title   - Escaped title string (may be empty)
-   * @param message - Escaped message string
+   * @param title   - Title string (escaped unless `html` is true; may be empty)
+   * @param message - Message string (escaped unless `html` is true)
    * @param type    - Dialog type
    * @param cls     - Class resolver: `cls('slotName')` → resolved class string
+   * @param html    - When true, `title`/`message` are raw HTML and must not be re-escaped
    */
   dialog(
     title: string,
     message: string,
     type: 'alert' | 'confirm' | 'prompt',
-    cls: (slot: string) => string
+    cls: (slot: string) => string,
+    html?: boolean
   ): string;
 }
 
@@ -130,6 +138,12 @@ export interface NotifyOptions {
   zIndex?: number;
   /** CSS class overrides for notify slots. */
   classes?: ClassOverrides;
+  /**
+   * When true, title/message are inserted as raw HTML instead of being escaped.
+   * Only enable for trusted content — this is an XSS risk with untrusted input.
+   * @default false
+   */
+  html?: boolean;
 }
 
 /** Handle returned by `notify()` for programmatic control. */

@@ -353,6 +353,7 @@ n.close();
 | `showProgress` | `boolean` | `true` | Progress bar odpočtu |
 | `theme` | `string` | z config | `'default'` / `'bootstrap'` / `'tailwind'` |
 | `darkMode` | `string` | z config | `'auto'` / `'light'` / `'dark'` |
+| `html` | `boolean` | `false` | `true` = titulek/zpráva se vloží jako raw HTML (needescapuje se) |
 
 ### Chování
 
@@ -380,6 +381,7 @@ Capify.confirm('Uložit?', {
   closeOnEscape: true,
   zIndex: 10000,
   animationDuration: 200,
+  html: false,                    // true = titulek/zpráva se vloží jako raw HTML (needescapuje se)
   classes: { ... },
   // overlay appearance
   overlayBlur: 6,                 // blur in px (0 = off)
