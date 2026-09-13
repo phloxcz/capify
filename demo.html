@@ -181,6 +181,13 @@
     <button class="demo" onclick="runNotifyPersist()">Persistent (no auto-close)</button>
   </div>
 
+  <p class="section-label">Loading</p>
+  <div class="popover-demo-row">
+    <button class="demo" onclick="runLoading()">Show loading (2s)</button>
+    <button class="demo" onclick="runLoadingUpdate()">Show loading with progress update</button>
+    <button class="demo" id="loading-popover" onclick="runLoadingPopover(this)">Popover loading (2s)</button>
+  </div>
+
   <p class="section-label">Advanced</p>
   <div class="grid">
     <div class="card">
@@ -386,6 +393,43 @@ n.close();</code></pre>
       duration: 0,
     });
     log('notify → persistent (handle.close() to dismiss)');
+  }
+
+  // ── Loading ──
+  function runLoading() {
+    applyCfg();
+    const loader = Capify.loading('<div class="cap-spinner"></div><span>Loading…</span>');
+    log('loading → shown, will auto-close in 2s');
+    setTimeout(() => { loader.close(); log('loading → closed'); }, 2000);
+  }
+
+  function runLoadingUpdate() {
+    applyCfg();
+    const loader = Capify.loading('<div class="cap-spinner"></div><span>Uploading… 0%</span>');
+    log('loading → shown with update()');
+    let pct = 0;
+    const timer = setInterval(() => {
+      pct += 25;
+      if (pct >= 100) {
+        clearInterval(timer);
+        loader.update('<div class="cap-spinner"></div><span>Done!</span>');
+        setTimeout(() => { loader.close(); log('loading → closed'); }, 500);
+        return;
+      }
+      loader.update(`<div class="cap-spinner"></div><span>Uploading… ${pct}%</span>`);
+    }, 400);
+  }
+
+  function runLoadingPopover(btn) {
+    applyCfg();
+    const loader = Capify.loading('<div class="cap-spinner"></div><span>Working…</span>', {
+      variant: 'popover',
+      anchor: btn,
+      placement: 'bottom-left',
+      modal: document.getElementById('popModal')?.checked ?? true,
+    });
+    log('loading (popover) → shown, will auto-close in 2s');
+    setTimeout(() => { loader.close(); log('loading (popover) → closed'); }, 2000);
   }
 </script>
 </body>

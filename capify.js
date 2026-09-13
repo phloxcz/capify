@@ -1,5 +1,5 @@
 /**
- * Capify.js v1.1.0 — Modern replacement for alert, confirm & prompt
+ * Capify.js v1.2.0 — Modern replacement for alert, confirm & prompt
  * phloxcz/capify
  * Zero dependencies · Themeable · Dark/light · Modal/non-modal · Popover
  *
@@ -9,6 +9,11 @@
  *   Capify.alert('Hello!')
  *   Capify.confirm('Sure?').then(ok => ...)
  *   Capify.prompt('Name?').then(val => ...)
+ *
+ * Loading (no buttons, closed programmatically):
+ *   const loader = Capify.loading('<div class="cap-spinner"></div><span>Saving…</span>');
+ *   await doSomethingLong();
+ *   loader.close();
  *
  * Popover:
  *   Capify.prompt('Label:', {
@@ -112,6 +117,8 @@
         notifyMsg:      'cap-notify-msg',
         notifyClose:    'cap-notify-close',
         notifyProgress: 'cap-notify-progress',
+        // loading slots
+        loadingBody:    'cap-loading-body',
       },
       wrap(el) { el.classList.add('cap-theme-default'); },
       dialogClass: '',
@@ -124,6 +131,9 @@
         if (type !== 'alert') h += `<button class="${c('btnCancel')} cap-btn-cancel">${esc(cfg.cancelText)}</button>`;
         h += `<button class="${c('btnOk')} cap-btn-ok">${esc(cfg.okText)}</button></div>`;
         return h;
+      },
+      loading(content, c, html) {
+        return `<div class="cap-loading-content ${c('loadingBody')}">${escIf(content, html)}</div>`;
       },
       notify(title, msg, type, closable, showProgress, duration, c, html) {
         let h = '';
@@ -159,6 +169,8 @@
         notifyMsg:      'mb-0 small',
         notifyClose:    'btn-close',
         notifyProgress: 'cap-notify-progress',
+        // loading slots
+        loadingBody:    'text-center py-2',
       },
       wrap(el) {
         el.classList.add('modal');
@@ -177,6 +189,9 @@
         h += `<button class="${c('btnOk')} cap-btn-ok">${esc(cfg.okText)}</button>`;
         h += `</div></div>`;
         return h;
+      },
+      loading(content, c, html) {
+        return `<div class="${c('content')}"><div class="modal-body cap-loading-content ${c('loadingBody')}">${escIf(content, html)}</div></div>`;
       },
       notify(title, msg, type, closable, showProgress, duration, c, html) {
         const typeMap = { info: 'notifyCardInfo', success: 'notifyCardSuccess', warning: 'notifyCardWarning', error: 'notifyCardError' };
@@ -223,6 +238,8 @@
         notifyMsg:      'text-sm opacity-80',
         notifyClose:    'absolute top-2 right-2 w-5 h-5 flex items-center justify-center rounded text-current opacity-40 hover:opacity-80 transition',
         notifyProgress: 'cap-notify-progress',
+        // loading slots
+        loadingBody:    'text-center',
       },
       wrap(el) { /* nothing extra */ },
       dialogClass: '',
@@ -241,6 +258,11 @@
         h += `<button class="${c('btnOk')} cap-btn-ok">${esc(cfg.okText)}</button>`;
         h += `</div></div>`;
         return h;
+      },
+      loading(content, c, html) {
+        const dark = isDark();
+        const cardColors = dark ? c('cardDark') : c('cardLight');
+        return `<div class="${c('card')} ${cardColors} cap-loading-content ${c('loadingBody')}">${escIf(content, html)}</div>`;
       },
       notify(title, msg, type, closable, showProgress, duration, c, html) {
         const dark = isDark();
@@ -547,6 +569,162 @@
   }
 
   /* ═══════════════════════════════════════════════
+     Loading dialog — no buttons, arbitrary HTML,
+     closed programmatically via the returned handle
+     ═══════════════════════════════════════════════ */
+  function showLoadingPopover(content, opts) {
+    _darkModeOverride = opts.darkMode;
+    const dark = isDark();
+
+    let overlay = null;
+    if (opts.modal) {
+      overlay = document.createElement('div');
+      overlay.className = ['cap-overlay', dark ? 'cap-dark' : 'cap-light', 'cap-modal'].join(' ');
+      overlay.style.setProperty('--cap-z', opts.zIndex - 1);
+      overlay.style.setProperty('--cap-dur', opts.animationDuration + 'ms');
+      applyOverlayStyle(overlay, opts);
+      document.body.appendChild(overlay);
+      requestAnimationFrame(() => overlay.classList.add('cap-visible'));
+    }
+
+    const wrap = document.createElement('div');
+    wrap.className = `cap-popover-wrap ${dark ? 'cap-dark' : 'cap-light'}`;
+    wrap.style.setProperty('--cap-z', opts.zIndex);
+    wrap.style.setProperty('--cap-dur', opts.animationDuration + 'ms');
+
+    const pop = document.createElement('div');
+    pop.className = 'cap-popover cap-loading-dialog';
+    pop.innerHTML = `<div class="cap-loading-content">${escIf(content, opts.html)}</div>`;
+
+    const arrowStyle = document.createElement('style');
+    arrowStyle.textContent = `
+      .cap-popover[data-arrow-x="left"]::before { left: 16px; right: auto; }
+      .cap-popover[data-arrow-x="right"]::before { right: 16px; left: auto; }
+    `;
+    pop.appendChild(arrowStyle);
+
+    wrap.appendChild(pop);
+    document.body.appendChild(wrap);
+
+    const anchor = opts.anchor;
+    const place = () => {
+      const pos = computePosition(anchor, pop, opts.placement);
+      wrap.style.top = pos.top + 'px';
+      wrap.style.left = pos.left + 'px';
+      pop.setAttribute('data-arrow', pos.yAxis === 'bottom' ? 'top' : 'bottom');
+      pop.setAttribute('data-arrow-x', pos.xAxis);
+    };
+    place();
+
+    _darkModeOverride = null;
+
+    requestAnimationFrame(() => wrap.classList.add('cap-visible'));
+
+    const reposition = () => place();
+    window.addEventListener('scroll', reposition, true);
+    window.addEventListener('resize', reposition);
+
+    let closed = false;
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      wrap.classList.remove('cap-visible');
+      if (overlay) overlay.classList.remove('cap-visible');
+      window.removeEventListener('scroll', reposition, true);
+      window.removeEventListener('resize', reposition);
+      setTimeout(() => {
+        wrap.remove();
+        if (overlay) overlay.remove();
+      }, opts.animationDuration);
+    };
+
+    const update = (newContent) => {
+      if (closed) return;
+      const body = pop.querySelector('.cap-loading-content');
+      if (body) body.innerHTML = escIf(newContent, opts.html);
+    };
+
+    return { close, update };
+  }
+
+  function showLoading(content, options = {}) {
+    const opts = { ...cfg, closeOnOverlay: false, closeOnEscape: false, html: true, ...options };
+
+    if (opts.variant === 'popover' && opts.anchor) {
+      return showLoadingPopover(content, opts);
+    }
+
+    const optsClasses = options.classes || {};
+    const theme = themes[opts.theme] || themes.default;
+
+    _darkModeOverride = opts.darkMode;
+    const dark = isDark();
+
+    const c = (slot) => cls(slot, theme.classes, optsClasses);
+
+    const overlay = document.createElement('div');
+    overlay.className = [
+      'cap-overlay',
+      dark ? 'cap-dark' : 'cap-light',
+      opts.modal ? 'cap-modal' : 'cap-nonmodal',
+      c('overlay')
+    ].filter(Boolean).join(' ');
+    overlay.style.setProperty('--cap-z', opts.zIndex);
+    overlay.style.setProperty('--cap-dur', opts.animationDuration + 'ms');
+    applyOverlayStyle(overlay, opts);
+
+    const dialog = document.createElement('div');
+    const dClass = c('dialog') || theme.dialogClass || '';
+    dialog.className = ('cap-dialog cap-loading-dialog ' + dClass).trim();
+    dialog.setAttribute('role', 'status');
+    dialog.setAttribute('aria-live', 'polite');
+    dialog.setAttribute('aria-modal', opts.modal);
+
+    const render = theme.loading || themes.default.loading;
+    dialog.innerHTML = render(content, c, opts.html);
+
+    theme.wrap(overlay);
+    _darkModeOverride = null;
+
+    overlay.appendChild(dialog);
+    document.body.appendChild(overlay);
+
+    requestAnimationFrame(() => overlay.classList.add('cap-visible'));
+
+    let closed = false;
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      overlay.classList.remove('cap-visible');
+      setTimeout(() => overlay.remove(), opts.animationDuration);
+    };
+
+    const update = (newContent) => {
+      if (closed) return;
+      const body = dialog.querySelector('.cap-loading-content');
+      if (body) body.innerHTML = escIf(newContent, opts.html);
+    };
+
+    if (opts.closeOnOverlay && opts.modal) {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) close();
+      });
+    }
+
+    if (opts.closeOnEscape) {
+      const onEsc = (e) => {
+        if (e.key === 'Escape') {
+          document.removeEventListener('keydown', onEsc);
+          close();
+        }
+      };
+      document.addEventListener('keydown', onEsc);
+    }
+
+    return { close, update };
+  }
+
+  /* ═══════════════════════════════════════════════
      Notification system
      ═══════════════════════════════════════════════ */
   const notifyDefaults = {
@@ -710,6 +888,7 @@
     alert(msg, opts)   { return show('alert', msg, opts); },
     confirm(msg, opts) { return show('confirm', msg, opts); },
     prompt(msg, opts)  { return show('prompt', msg, opts); },
+    loading(content, opts) { return showLoading(content, opts); },
     notify(msg, opts)  { return showNotify(msg, opts); },
     registerTheme(name, renderer) { themes[name] = renderer; },
     reset() { cfg = { ...defaults, classes: {} }; },

@@ -228,6 +228,7 @@ const confirmed: boolean = await Capify.confirm('Smazat?', opts);
 | `Capify.confirm(msg, opts?)` | `Promise<boolean>` | OK → `true`, Cancel → `false` |
 | `Capify.prompt(msg, opts?)` | `Promise<string\|null>` | OK → zadaný text, Cancel → `null` |
 | `Capify.notify(msg, opts?)` | `{ close() }` | Toast notifikace, vrací handle |
+| `Capify.loading(html, opts?)` | `{ close(), update(html) }` | Okénko bez tlačítek s libovolným HTML, zavírá se programově |
 | `Capify.config(opts)` | `void` | Nastaví globální výchozí hodnoty |
 | `Capify.registerTheme(name, renderer)` | `void` | Registrace vlastního tématu |
 | `Capify.getThemeClasses(name)` | `object\|null` | Vrátí výchozí třídy tématu |
@@ -366,6 +367,46 @@ a dark mode. Bootstrap používá `alert` komponenty, Tailwind utility třídy
 s barevnými variantami per type. Přetížení tříd funguje přes `classes`
 stejně jako u dialogů — notify sloty: `notifyCard`, `notifyTitle`,
 `notifyMsg`, `notifyClose`, `notifyProgress`.
+
+## Loading
+
+Okénko ve stejném stylu jako alert/confirm/prompt, ale bez tlačítek — pro
+libovolné HTML zobrazené po dobu dlouho trvající akce. Zavírá se výhradně
+programově přes vrácený handle, nereaguje na klik na overlay ani Escape
+(pokud to explicitně nepovolíte).
+
+```js
+const loader = Capify.loading('<div class="cap-spinner"></div><span>Ukládám…</span>');
+
+await saveData();
+
+loader.close();
+```
+
+Obsah je ve výchozím stavu vkládán jako raw HTML (`html: true`), protože
+smyslem je zobrazit vlastní markup (spinner, progress bar apod.) — pokud
+potřebujete escapovat, nastavte `html: false`. `Capify.loading()` respektuje
+`theme`, `darkMode`, `modal`, overlay volby i `variant: 'popover'` +
+`anchor`/`placement` stejně jako ostatní metody. Vrácený handle má i
+`update(html)` pro změnu obsahu za běhu (např. update procenta průběhu),
+aniž by se okno muselo zavírat a znovu otevírat.
+
+```js
+// Popover verze u tlačítka, bez overlay
+const loader = Capify.loading('Nahrávám soubor…', {
+  variant: 'popover',
+  anchor: uploadBtn,
+  placement: 'bottom-left',
+  modal: false,
+});
+
+loader.update('Nahrávám… 80 %');
+loader.close();
+```
+
+CSS třída `.cap-spinner` je volitelný předpřipravený spinner v barvách
+aktuálního tématu (`--cap-accent`/`--cap-border`), který lze použít v
+obsahu, ale není povinný — klidně vložte vlastní HTML/GIF/progress bar.
 
 ## Per-call Options
 

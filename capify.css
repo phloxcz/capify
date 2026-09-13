@@ -127,6 +127,41 @@
 }
 
 /* ════════════════════════════════════════════════
+   Loading dialog (no buttons, arbitrary HTML)
+   ════════════════════════════════════════════════ */
+.cap-loading-dialog {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cap-loading-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cap-theme-default .cap-loading-body {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Optional spinner helper — usable inside any loading() content */
+.cap-spinner {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border: 2px solid var(--cap-border);
+  border-top-color: var(--cap-accent);
+  border-radius: 50%;
+  animation: cap-spin .7s linear infinite;
+}
+@keyframes cap-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ════════════════════════════════════════════════
    THEME: Bootstrap — helper overrides
    (main styling comes from Bootstrap's own CSS)
    ════════════════════════════════════════════════ */

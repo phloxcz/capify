@@ -1,4 +1,4 @@
-// Type definitions for Capify.js v1.0
+// Type definitions for Capify.js v1.2
 // phloxcz/capify
 
 export as namespace Capify;
@@ -104,6 +104,40 @@ export interface ThemeRenderer {
     cls: (slot: string) => string,
     html?: boolean
   ): string;
+  /**
+   * Return the inner HTML of the loading dialog (no title, no buttons).
+   * @param content - Content string (raw HTML unless `html` is false)
+   * @param cls     - Class resolver: `cls('slotName')` → resolved class string
+   * @param html    - When true (the default for `loading()`), `content` is raw HTML and must not be re-escaped
+   */
+  loading?(
+    content: string,
+    cls: (slot: string) => string,
+    html?: boolean
+  ): string;
+}
+
+/** Options for `loading()`. */
+export interface LoadingOptions extends Omit<CapifyConfig, 'closeOnOverlay' | 'closeOnEscape' | 'html'> {
+  /** Close when clicking on overlay. @default false */
+  closeOnOverlay?: boolean;
+  /** Close when pressing Escape. @default false */
+  closeOnEscape?: boolean;
+  /**
+   * When true (the default), content is inserted as raw HTML instead of being escaped —
+   * loading dialogs exist to show custom markup (spinners, progress bars, ...).
+   * Set to `false` to escape untrusted content.
+   * @default true
+   */
+  html?: boolean;
+}
+
+/** Handle returned by `loading()` for programmatic control. */
+export interface LoadingHandle {
+  /** Close the loading dialog immediately. */
+  close(): void;
+  /** Replace the dialog's content. */
+  update(content: string): void;
 }
 
 /** Notification position. */
@@ -175,6 +209,13 @@ export function confirm(message: string, options?: DialogOptions): Promise<boole
  * Resolves with the input string (OK) or `null` (Cancel).
  */
 export function prompt(message: string, options?: DialogOptions): Promise<string | null>;
+
+/**
+ * Show a loading dialog — same visual style as alert/confirm/prompt, but
+ * with no buttons and no input. Displays arbitrary HTML content and must
+ * be closed programmatically via the returned handle's `close()`.
+ */
+export function loading(content: string, options?: LoadingOptions): LoadingHandle;
 
 /**
  * Set global configuration defaults.
